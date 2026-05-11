@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>키움랩 | AI 사교육 추천</title>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+:root {
+  --bg: #080B14;
+  --surface: #0F1420;
+  --surface2: #161C2D;
+  --border: rgba(255,255,255,0.07);
+  --mint: #00F5C4;
+  --blue: #4B7BFF;
+  --purple: #9B59FF;
+  --coral: #FF5E7D;
+  --yellow: #FFD166;
+  --text: #F0F2F8;
+  --muted: rgba(240,242,248,0.45);
+  --glow-mint: 0 0 40px rgba(0,245,196,0.25);
+  --glow-blue: 0 0 40px rgba(75,123,255,0.25);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+::selection { background: rgba(0,245,196,0.3); }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ── CUSTOM CURSOR ── */
+.cursor {
+  width: 10px; height: 10px;
+  background: var(--mint);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.1s;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(0,245,196,0.5);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transition: all 0.12s ease;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+}
+
+/* ══════════════════════════════════════
+   HERO
+══════════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 40px 24px;
+  overflow: hidden;
+}
+
+.hero-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,245,196,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,245,196,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+}
+
+.hero-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+}
+.hero-glow.g1 { width:600px; height:600px; background:rgba(0,245,196,0.08); top:-200px; left:-200px; animation: drift1 12s ease-in-out infinite; }
+.hero-glow.g2 { width:500px; height:500px; background:rgba(75,123,255,0.1); bottom:-150px; right:-100px; animation: drift2 10s ease-in-out infinite; }
+.hero-glow.g3 { width:400px; height:400px; background:rgba(155,89,255,0.07); top:30%; left:50%; transform:translateX(-50%); animation: drift3 14s ease-in-out infinite; }
+
+@keyframes drift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,30px)} }
+@keyframes drift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-30px,-20px)} }
+@keyframes drift3 { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-30px)} }
+
+.hero-content { position:relative; z-index:2; text-align:center; max-width:760px; }
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,245,196,0.08);
+  border: 1px solid rgba(0,245,196,0.2);
+  border-radius: 100px;
+  padding: 8px 18px;
+  font-size: 12px;
+  color: var(--mint);
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  animation: fadeSlide 0.8s ease both;
+}
+
+.pill-dot {
+  width: 6px; height: 6px;
+  background: var(--mint);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+.hero-title {
+  font-size: clamp(42px, 7vw, 88px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  margin-bottom: 24px;
+  animation: fadeSlide 0.9s ease both;
+}
+
+.hero-title .line1 { display:block; color: var(--text); }
+.hero-title .line2 {
+  display: block;
+  background: linear-gradient(135deg, var(--mint) 0%, var(--blue) 50%, var(--purple) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: clamp(15px, 2vw, 19px);
+  color: var(--muted);
+  line-height: 1.85;
+  margin-bottom: 48px;
+  font-weight: 300;
+  animation: fadeSlide 1s ease both;
+}
+
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-bottom: 52px;
+  animation: fadeSlide 1.1s ease both;
+}
+
+.stat-item { text-align:center; }
+.stat-num {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--mint);
+  display: block;
+  line-height: 1;
+}
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, var(--mint), var(--blue));
+  color: var(--bg);
+  font-size: 17px;
+  font-weight: 800;
+  padding: 20px 52px;
+  border-radius: 100px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+  animation: fadeSlide 1.2s ease both;
+  box-shadow: 0 0 60px rgba(0,245,196,0.3), 0 4px 20px rgba(0,0,0,0.4);
+  font-family: 'Noto Sans KR', sans-serif;
+  letter-spacing: -0.3px;
+}
+
+.hero-cta:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 0 80px rgba(0,245,196,0.45), 0 8px 32px rgba(0,0,0,0.5);
+}
+
+.cta-arrow {
+  width: 24px; height: 24px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 50%;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 13px;
+  transition: transform 0.3s;
+}
+
+.hero-cta:hover .cta-arrow { transform: translateX(3px); }
+
+.hero-research {
+  margin-top: 40px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 28px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.7;
+  animation: fadeSlide 1.3s ease both;
+}
+
+.hero-research b { color: var(--yellow); }
+
+@keyframes fadeSlide {
+  from { opacity:0; transform:translateY(24px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ══════════════════════════════════════
+   QUIZ
+══════════════════════════════════════ */
+#quiz {
+  display: none;
+  min-height: 100vh;
+  padding: 60px 24px 80px;
+  position: relative;
+}
+
+#quiz.active { display: flex; flex-direction:column; align-items:center; }
+
+/* Progress */
+.progress-wrap {
+  width: 100%;
+  max-width: 780px;
+  margin-bottom: 48px;
+  position: relative;
+  z-index: 2;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.progress-step-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mint);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.progress-pct {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.progress-track {
+  height: 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 100px;
+  overflow: visible;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--mint), var(--blue));
+  border-radius: 100px;
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px; height: 12px;
+  background: var(--mint);
+  border-radius: 50%;
+  box-shadow: var(--glow-mint);
+}
+
+.progress-dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  justify-content: center;
+}
+
+.p-dot {
+  width: 8px; height: 8px;
+  border-radius: 100px;
+  background: rgba(255,255,255,0.1);
+  transition: all 0.3s;
+}
+.p-dot.done { background: var(--mint); width: 20px; }
+.p-dot.active { background: var(--blue); box-shadow: var(--glow-blue); }
+
+/* Question Card */
+.q-card {
+  width: 100%;
+  max-width: 780px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 52px 48px;
+  position: relative;
+  overflow: hidden;
+  animation: cardIn 0.45s cubic-bezier(0.4,0,0.2,1);
+}
+
+.q-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--mint), var(--blue), var(--purple));
+}
+
+@keyframes cardIn {
+  from { opacity:0; transform:translateY(32px) scale(0.98); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.q-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.q-tag {
+  background: rgba(0,245,196,0.1);
+  border: 1px solid rgba(0,245,196,0.2);
+  color: var(--mint);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 100px;
+  letter-spacing: 1.5px;
+}
+
+.q-emoji-big {
+  font-size: 56px;
+  margin-bottom: 16px;
+  display: block;
+  filter: drop-shadow(0 0 20px rgba(0,245,196,0.3));
+}
+
+.q-title {
+  font-size: clamp(22px, 3.5vw, 32px);
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 10px;
+  letter-spacing: -0.5px;
+}
+
+.q-sub {
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 40px;
+  line-height: 1.7;
+}
+
+/* Options */
+.opts-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.opts-2 { grid-template-columns: 1fr 1fr; }
+.opts-3 { grid-template-columns: 1fr 1fr 1fr; }
+.opts-4 { grid-template-columns: 1fr 1fr; }
+
+@media(max-width:600px) {
+  .opts-2, .opts-3, .opts-4 { grid-template-columns: 1fr; }
+  .q-card { padding: 32px 24px; }
+}
+
+.opt {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 20px 18px;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.4,0,0.2,1);
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+.opt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--mint), var(--blue));
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+
+.opt:hover {
+  border-color: rgba(0,245,196,0.4);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3), var(--glow-mint);
+}
+
+.opt.selected {
+  border-color: var(--mint);
+  background: rgba(0,245,196,0.07);
+  box-shadow: var(--glow-mint);
+}
+
+.opt.selected .opt-check { opacity:1; transform:scale(1); }
+
+.opt-check {
+  position: absolute;
+  top: 14px; right: 14px;
+  width: 22px; height: 22px;
+  background: var(--mint);
+  border-radius: 50%;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 12px;
+  color: var(--bg);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.22s;
+}
+
+.opt-icon {
+  font-size: 32px;
+  margin-bottom: 10px;
+  display: block;
+  transition: transform 0.2s;
+}
+
+.opt:hover .opt-icon { transform: scale(1.15) rotate(-5deg); }
+
+.opt-label {
+  font-size: 15px;
+  font-weight: 700;
+  display: block;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+
+.opt-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  display: block;
+  line-height: 1.5;
+}
+
+.opt-tag {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Nav */
+.q-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1.5px solid rgba(255,255,255,0.1);
+  color: var(--muted);
+  padding: 13px 24px;
+  border-radius: 100px;
+  cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.btn-back:hover { border-color: rgba(255,255,255,0.25); color: var(--text); }
+
+.btn-next {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--mint), var(--blue));
+  color: var(--bg);
+  border: none;
+  padding: 15px 36px;
+  border-radius: 100px;
+  cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  transition: all 0.3s;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.btn-next.on {
+  opacity: 1;
+  pointer-events: all;
+  box-shadow: 0 0 40px rgba(0,245,196,0.3);
+}
+
+.btn-next.on:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 60px rgba(0,245,196,0.45);
+}
+
+/* ══════════════════════════════════════
+   RESULT
+══════════════════════════════════════ */
+#result {
+  display: none;
+  padding: 70px 24px 100px;
+  position: relative;
+}
+
+#result.active { display: block; }
+
+.result-hero {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 70px;
+  position: relative;
+}
+
+.result-type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  letter-spacing: 0.5px;
+}
+
+.result-title {
+  font-size: clamp(34px, 5vw, 58px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -1.5px;
+  margin-bottom: 20px;
+}
+
+.result-title span {
+  background: linear-gradient(135deg, var(--mint), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.result-desc {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.9;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* Score bars */
+.score-section {
+  max-width: 780px;
+  margin: 0 auto 60px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 36px;
+  animation: fadeUp 0.5s ease 0.1s both;
+}
+
+.score-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mint);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.score-bar-item {
+  margin-bottom: 20px;
+}
+
+.score-bar-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.score-bar-label { font-size: 14px; font-weight: 600; }
+.score-bar-val { font-size: 14px; font-weight: 700; color: var(--mint); }
+
+.score-track {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: 100px;
+  transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+  width: 0;
+}
+
+/* Rec cards */
+.cards-wrap {
+  max-width: 1060px;
+  margin: 0 auto;
+}
+
+.section-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+  padding-left: 2px;
+}
+
+.rec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.rec-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 36px 32px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+  animation: fadeUp 0.5s ease both;
+}
+
+.rec-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+}
+
+.rec-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255,255,255,0.12);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+.rec-number {
+  position: absolute;
+  top: 28px; right: 28px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  opacity: 0.5;
+}
+
+.rec-icon { font-size: 48px; margin-bottom: 18px; display: block; }
+
+.rec-name {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  letter-spacing: -0.5px;
+}
+
+.rec-body {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-bottom: 22px;
+}
+
+.rec-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.r-tag {
+  padding: 5px 14px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
+}
+
+.rec-data {
+  background: rgba(255,255,255,0.04);
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.65;
+  border: 1px solid var(--border);
+}
+
+.rec-data b { color: var(--mint); }
+
+.cost-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  background: rgba(0,245,196,0.08);
+  border: 1px solid rgba(0,245,196,0.15);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mint);
+}
+
+/* Warning */
+.warn-card {
+  max-width: 1060px;
+  margin: 0 auto 28px;
+  background: rgba(255,94,125,0.06);
+  border: 1px solid rgba(255,94,125,0.2);
+  border-radius: 24px;
+  padding: 36px;
+  animation: fadeUp 0.5s ease 0.4s both;
+}
+
+.warn-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.warn-icon {
+  width: 40px; height: 40px;
+  background: rgba(255,94,125,0.15);
+  border-radius: 12px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 20px;
+}
+
+.warn-title { font-size: 17px; font-weight: 800; color: var(--coral); }
+
+.warn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media(max-width:600px) { .warn-grid { grid-template-columns: 1fr; } }
+
+.warn-item {
+  background: rgba(255,255,255,0.03);
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.65;
+  border: 1px solid rgba(255,94,125,0.1);
+}
+
+.warn-item b { color: var(--coral); }
+
+/* Cost */
+.cost-card {
+  max-width: 1060px;
+  margin: 0 auto 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 36px;
+  animation: fadeUp 0.5s ease 0.5s both;
+}
+
+.cost-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.cost-icon {
+  width: 40px; height: 40px;
+  background: rgba(0,245,196,0.1);
+  border-radius: 12px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 20px;
+}
+
+.cost-title { font-size: 17px; font-weight: 800; color: var(--text); }
+
+.cost-table {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.cost-col {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 18px;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.cost-col:hover { border-color: rgba(0,245,196,0.2); }
+
+.cost-type { font-size: 12px; color: var(--muted); margin-bottom: 10px; font-weight: 500; }
+.cost-num { font-size: 26px; font-weight: 900; color: var(--yellow); line-height: 1; }
+.cost-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.cost-bar-mini {
+  height: 3px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.cost-bar-fill { height:100%; border-radius:2px; background: linear-gradient(90deg, var(--mint), var(--blue)); }
+
+/* Restart */
+.restart-area {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 20px 0;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  animation: fadeUp 0.5s ease 0.6s both;
+}
+
+.btn-restart {
+  background: none;
+  border: 1.5px solid rgba(255,255,255,0.12);
+  color: var(--muted);
+  padding: 14px 36px;
+  border-radius: 100px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-restart:hover {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(28px); }
+  to { opacity:1; transform:translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curR"></div>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow g1"></div>
+  <div class="hero-glow g2"></div>
+  <div class="hero-glow g3"></div>
+
+  <div class="hero-content">
+    <div class="hero-pill">
+      <span class="pill-dot"></span>
+      연구 기반 AI 추천 시스템
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line1">우리 아이에게</span>
+      <span class="line2">진짜 맞는 사교육</span>
+    </h1>
+
+    <p class="hero-sub">
+      육아정책연구소 실증 데이터를 기반으로<br>
+      아이의 성향·나이·발달 상황에 맞는 사교육을 분석해드립니다.<br>
+      학습 사교육이 아닌, <strong style="color:var(--mint)">실제 발달에 효과 있는</strong> 프로그램만 추천해요.
+    </p>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">84.2%</span>
+        <div class="stat-label">만 5세 사교육 참여율</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">-0.31</span>
+        <div class="stat-label">학습 사교육 자존감 상관계수</div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">2024</span>
+        <div class="stat-label">육아정책연구소 연구 기준</div>
+      </div>
+    </div>
+
+    <button class="hero-cta" onclick="startQuiz()">
+      무료 맞춤 분석 시작하기
+      <span class="cta-arrow">→</span>
+    </button>
+
+    <div class="hero-research">
+      📚 본 서비스는 <b>육아정책연구소(2024) 영유아기 사교육 경험과 발달에 관한 연구</b> 및
+      KICCE 소비실태조사(2018~2023) 원자료를 기반으로 합니다.
+    </div>
+  </div>
+</section>
+
+<!-- ══ QUIZ ══ -->
+<section id="quiz">
+  <div class="progress-wrap">
+    <div class="progress-header">
+      <span class="progress-step-label" id="pStepLabel">STEP 01 / 06</span>
+      <span class="progress-pct" id="pPct">17%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="pFill" style="width:17%"></div>
+    </div>
+    <div class="progress-dots" id="pDots"></div>
+  </div>
+
+  <div class="q-card" id="qCard"></div>
+</section>
+
+<!-- ══ RESULT ══ -->
+<section id="result">
+  <div class="result-hero">
+    <div class="result-type-chip" id="rChip"></div>
+    <h2 class="result-title" id="rTitle"></h2>
+    <p class="result-desc" id="rDesc"></p>
+  </div>
+
+  <div class="score-section" id="scoreSection">
+    <div class="score-title">🧠 발달 영역별 적합도 분석</div>
+    <div id="scoreBars"></div>
+  </div>
+
+  <div class="cards-wrap">
+    <div class="section-eyebrow">✦ AI 맞춤 추천 프로그램</div>
+    <div class="rec-grid" id="recGrid"></div>
+
+    <div class="warn-card" id="warnCard"></div>
+    <div class="cost-card" id="costCard"></div>
+
+    <div class="restart-area">
+      <button class="btn-restart" onclick="restart()">↩ 처음부터 다시 분석</button>
+    </div>
+  </div>
+</section>
+
+<script>
+// ── 커서 ──
+const cur = document.getElementById('cur');
+const curR = document.getElementById('curR');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+function animCursor() {
+  cur.style.left = mx-5+'px'; cur.style.top = my-5+'px';
+  rx += (mx-rx)*0.15; ry += (my-ry)*0.15;
+  curR.style.left = rx-18+'px'; curR.style.top = ry-18+'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+// ── 질문 ──
+const Qs = [
+  {
+    emoji: "👶",
+    tag: "STEP 01 · 기본정보",
+    title: "아이가 몇 살인가요?",
+    sub: "연령별로 뇌 발달 특성과 적합한 자극이 달라요",
+    cols: "opts-4",
+    opts: [
+      { icon:"🍼", label:"0~12개월", desc:"대소근육·감각 발달 집중기", tag:"영아 초기", tagColor:"rgba(0,245,196,0.1)", val:"baby" },
+      { icon:"🌱", label:"1~2세", desc:"언어 폭발·이동 발달기", tag:"영아 후기", tagColor:"rgba(75,123,255,0.1)", val:"infant" },
+      { icon:"🌟", label:"3~4세", desc:"사회성·창의성 발달 황금기", tag:"유아 초기", tagColor:"rgba(155,89,255,0.1)", val:"toddler" },
+      { icon:"🚀", label:"5~6세", desc:"집행기능·자기조절 발달기", tag:"유아 후기", tagColor:"rgba(255,94,125,0.1)", val:"preschool" },
+      { icon:"🎒", label:"7세", desc:"취학 전 준비기", tag:"취학준비", tagColor:"rgba(255,209,102,0.1)", val:"school" },
+    ]
+  },
+  {
+    emoji: "⚡",
+    tag: "STEP 02 · 성향 파악",
+    title: "아이가 가장 신나하는 순간은?",
+    sub: "평소 아이가 가장 집중하고 즐거워하는 활동을 골라주세요",
+    cols: "opts-3",
+    opts: [
+      { icon:"🏃", label:"달리기·점프", desc:"몸을 쓰는 게 좋아요", tag:"신체 활동형", tagColor:"rgba(34,197,94,0.1)", val:"run" },
+      { icon:"🎨", label:"그림·색칠·만들기", desc:"뭔가를 만드는 걸 좋아해요", tag:"창의 표현형", tagColor:"rgba(249,115,22,0.1)", val:"art" },
+      { icon:"🎵", label:"노래·춤·리듬", desc:"음악에 몸이 먼저 반응해요", tag:"음악 감각형", tagColor:"rgba(155,89,255,0.1)", val:"music" },
+      { icon:"🧩", label:"퍼즐·블록·탐구", desc:"논리적으로 맞추는 걸 좋아해요", tag:"탐구 분석형", tagColor:"rgba(75,123,255,0.1)", val:"puzzle" },
+      { icon:"🗣️", label:"친구와 이야기", desc:"대화하고 어울리는 게 좋아요", tag:"사교 소통형", tagColor:"rgba(0,245,196,0.1)", val:"social" },
+      { icon:"📖", label:"책·이야기·상상", desc:"이야기 세계에 빠지는 타입", tag:"언어 상상형", tagColor:"rgba(255,209,102,0.1)", val:"story" },
+    ]
+  },
+  {
+    emoji: "💫",
+    tag: "STEP 03 · 성격 유형",
+    title: "아이의 성격에 가장 가까운 것은?",
+    sub: "가장 자주 보이는 행동 패턴을 선택해주세요",
+    cols: "opts-4",
+    opts: [
+      { icon:"🌞", label:"활발하고 외향적", desc:"처음 보는 아이에게도 먼저 말 걸어요", tag:"외향형", tagColor:"rgba(255,209,102,0.1)", val:"extro" },
+      { icon:"🌙", label:"차분하고 내향적", desc:"혼자 노는 걸 더 즐겨요", tag:"내향형", tagColor:"rgba(75,123,255,0.1)", val:"intro" },
+      { icon:"👑", label:"주도적·리더형", desc:"놀이를 이끌고 규칙을 만들어요", tag:"리더형", tagColor:"rgba(0,245,196,0.1)", val:"leader" },
+      { icon:"🌸", label:"섬세하고 공감형", desc:"감정이 풍부하고 눈치가 빨라요", tag:"감성형", tagColor:"rgba(255,94,125,0.1)", val:"empathy" },
+      { icon:"⚡", label:"에너지 넘치고 충동적", desc:"가만히 있는 게 제일 힘들어요", tag:"활동형", tagColor:"rgba(34,197,94,0.1)", val:"energetic" },
+      { icon:"🔍", label:"호기심 많고 집중형", desc:"관심있는 건 끝까지 파고들어요", tag:"탐구형", tagColor:"rgba(155,89,255,0.1)", val:"curious" },
+    ]
+  },
+  {
+    emoji: "😟",
+    tag: "STEP 04 · 발달 고민",
+    title: "요즘 가장 신경 쓰이는 부분은?",
+    sub: "솔직하게 선택해주세요. 연구 기반 맞춤 해결책을 제안해드려요",
+    cols: "opts-4",
+    opts: [
+      { icon:"👫", label:"또래 관계 형성", desc:"친구 사귀는 걸 어려워해요", tag:"사회성 발달", tagColor:"rgba(0,245,196,0.1)", val:"peer" },
+      { icon:"💪", label:"신체·운동 발달", desc:"또래보다 활동량이 적어요", tag:"신체 발달", tagColor:"rgba(34,197,94,0.1)", val:"body" },
+      { icon:"🧠", label:"집중력·자기조절", desc:"산만하거나 충동 조절이 어려워요", tag:"집행기능", tagColor:"rgba(75,123,255,0.1)", val:"focus" },
+      { icon:"😊", label:"자존감·자신감", desc:"자신감이 부족하거나 쉽게 포기해요", tag:"정서 발달", tagColor:"rgba(255,94,125,0.1)", val:"self" },
+      { icon:"🗣️", label:"언어·표현 능력", desc:"말이 느리거나 표현이 서툴러요", tag:"언어 발달", tagColor:"rgba(155,89,255,0.1)", val:"lang" },
+      { icon:"🌙", label:"정서적 안정", desc:"분리불안·감정 조절이 힘들어요", tag:"정서 안정", tagColor:"rgba(255,209,102,0.1)", val:"emotion" },
+    ]
+  },
+  {
+    emoji: "🏫",
+    tag: "STEP 05 · 환경 파악",
+    title: "현재 아이가 다니는 기관은?",
+    sub: "사교육 시작 시기와 공교육 활용 정도를 파악하기 위해 여쭤봐요",
+    cols: "opts-3",
+    opts: [
+      { icon:"🏠", label:"가정 양육 중", desc:"어린이집·유치원 미이용", tag:"가정양육", tagColor:"rgba(255,209,102,0.1)", val:"home" },
+      { icon:"🏛️", label:"어린이집", desc:"국공립·직장·민간 어린이집", tag:"어린이집", tagColor:"rgba(0,245,196,0.1)", val:"daycare" },
+      { icon:"🌸", label:"유치원", desc:"공립·사립 유치원", tag:"유치원", tagColor:"rgba(155,89,255,0.1)", val:"kinder" },
+      { icon:"📚", label:"영어유치원·학원", desc:"반일제 이상 학원 중심", tag:"반일제학원", tagColor:"rgba(255,94,125,0.1)", val:"academy" },
+      { icon:"🏠+🏛️", label:"가정+기관 병행", desc:"주중 일부만 기관 이용", tag:"혼합형", tagColor:"rgba(75,123,255,0.1)", val:"mixed" },
+    ]
+  },
+  {
+    emoji: "💰",
+    tag: "STEP 06 · 예산",
+    title: "월 사교육 예산은 어느 정도인가요?",
+    sub: "예산에 맞는 현실적인 추천을 드려요. 꼭 비쌀수록 좋은 건 아니에요!",
+    cols: "opts-4",
+    opts: [
+      { icon:"🪙", label:"5만원 이하", desc:"문화센터·공공 프로그램", tag:"공공 중심", tagColor:"rgba(34,197,94,0.1)", val:"free" },
+      { icon:"💵", label:"5~10만원", desc:"방문형 학습지·소규모", tag:"기본형", tagColor:"rgba(0,245,196,0.1)", val:"low" },
+      { icon:"💳", label:"10~20만원", desc:"단시간 학원 1~2개", tag:"중간형", tagColor:"rgba(75,123,255,0.1)", val:"mid" },
+      { icon:"💎", label:"20~30만원", desc:"2~3개 병행 프로그램", tag:"적극형", tagColor:"rgba(155,89,255,0.1)", val:"high" },
+      { icon:"🏆", label:"30만원 이상", desc:"프리미엄·다중 병행", tag:"프리미엄", tagColor:"rgba(255,209,102,0.1)", val:"premium" },
+    ]
+  }
+];
+
+// ── 추천 DB ──
+const RECS = {
+  sport: {
+    icon:"🏃", name:"체육·스포츠 활동",
+    color:"#22C55E",
+    grad:"linear-gradient(135deg,#22C55E,#16A34A)",
+    body:"태권도, 수영, 체조, 유아체능단 등 신체 능력을 키우는 프로그램. 에너지 발산과 동시에 규칙 준수·타인 배려 능력을 자연스럽게 익혀요.",
+    tags:["성실성 향상","타인이해 능력","에너지 발산","신체 협응력"],
+    data:"<b>📊 연구 근거</b>: 육아정책연구소(2024) — 신체 사교육 참여 아동은 <b>성실성 및 타인이해 능력</b>에 통계적으로 유의한 긍정적 영향을 보임.",
+    cost:"월평균 15~20만원",
+    scores:{신체:95,사회성:75,집중력:70,정서:65,언어:30}
+  },
+  art: {
+    icon:"🎨", name:"미술·창의 활동",
+    color:"#F97316",
+    grad:"linear-gradient(135deg,#F97316,#EA580C)",
+    body:"미술, 공예, 클레이, 창의미술 등 표현 중심 프로그램. 손 근육 발달과 집중력, 자기표현 능력을 동시에 키워요.",
+    tags:["집중력 향상","창의성 발달","자기표현","소근육 발달"],
+    data:"<b>📊 연구 근거</b>: 예술 사교육 참여는 아동의 <b>집중력에 긍정적 영향</b>을 미침(육아정책연구소, 2024). 미술은 최초 경험 사교육 3위(29.63%).",
+    cost:"월평균 10~15만원",
+    scores:{신체:30,사회성:55,집중력:90,정서:80,언어:45}
+  },
+  music: {
+    icon:"🎵", name:"음악·리듬 활동",
+    color:"#A855F7",
+    grad:"linear-gradient(135deg,#A855F7,#7C3AED)",
+    body:"피아노, 바이올린, 타악기, 리듬체조, 음악놀이 등. 청각 자극을 통한 언어능력 및 수리력 향상 효과가 있어요.",
+    tags:["언어능력 향상","집행기능 발달","감수성 성장","청각 발달"],
+    data:"<b>📊 연구 근거</b>: 음악 활동은 <b>언어능력·집행기능 발달</b>에 긍정적. 음악 사교육은 영유아 최초 사교육 유형 6위(20.78%, KICCE 2024).",
+    cost:"월평균 12~20만원",
+    scores:{신체:25,사회성:50,집중력:85,정서:90,언어:88}
+  },
+  play: {
+    icon:"🧩", name:"놀이 중심 통합 프로그램",
+    color:"#4ECDC4",
+    grad:"linear-gradient(135deg,#4ECDC4,#0891B2)",
+    body:"유치원·어린이집 방과후, 놀이학교, 창의체험 프로그램. 자기주도성과 자존감을 지키면서 사회성을 키워요.",
+    tags:["자기주도성","정서 안정","자존감 유지","사회성 발달"],
+    data:"<b>📊 연구 근거</b>: 놀이 중심 방과후 프로그램은 <b>아동 자기주도성·정서 안정</b>에 가장 효과적. 공보육 기관 방과후 이용 권장(육아정책연구소).",
+    cost:"월평균 3~8만원",
+    scores:{신체:45,사회성:90,집중력:55,정서:95,언어:65}
+  },
+  culture: {
+    icon:"🏛️", name:"문화센터·공공 프로그램",
+    color:"#3B82F6",
+    grad:"linear-gradient(135deg,#3B82F6,#1D4ED8)",
+    body:"지역 문화센터, 도서관, 주민센터 등 공공 기관의 통합 발달 프로그램. 비용 부담 없이 다양한 경험 가능.",
+    tags:["사회성 발달","또래 상호작용","비용 최소화","다양한 경험"],
+    data:"<b>📊 연구 근거</b>: 문화센터 이용률 <b>10.4%</b>, 월평균 비용 <b>6만원</b>으로 가장 저렴. 영아기 사회성 발달에 특히 효과적(KICCE 2023).",
+    cost:"월평균 3~6만원",
+    scores:{신체:40,사회성:88,집중력:45,정서:75,언어:55}
+  },
+  dance: {
+    icon:"💃", name:"댄스·율동 프로그램",
+    color:"#EC4899",
+    grad:"linear-gradient(135deg,#EC4899,#BE185D)",
+    body:"발레, 한국무용, 댄스스포츠, 유아 댄스 등. 신체 협응력과 리듬감, 자신감을 동시에 키울 수 있어요.",
+    tags:["자신감 향상","신체 협응력","리듬감 발달","표현력 증가"],
+    data:"<b>📊 연구 근거</b>: 체육+예술 융합 프로그램은 <b>성실성·집중력·자기표현</b> 모두에 긍정적 영향. 영유아 체능단 이용 증가 추세(KICCE 2024).",
+    cost:"월평균 12~18만원",
+    scores:{신체:85,사회성:70,집중력:75,정서:88,언어:40}
+  }
+};
+
+// ── 상태 ──
+let answers={}, curQ=0;
+
+// ── 점수 계산 ──
+function calcResult() {
+  const age=answers[0], act=answers[1], per=answers[2],
+        con=answers[3], inst=answers[4], bud=answers[5];
+
+  let scores = { sport:0, art:0, music:0, play:0, culture:0, dance:0 };
+
+  // 활동 기반
+  const actMap = { run:{sport:3,dance:2}, art:{art:3,music:1}, music:{music:3,dance:2},
+                   puzzle:{art:1,play:2}, social:{culture:3,play:2}, story:{music:1,play:2} };
+  if(actMap[act]) Object.entries(actMap[act]).forEach(([k,v])=>scores[k]+=v);
+
+  // 성격 기반
+  const perMap = { extro:{culture:2,sport:1}, intro:{art:2,music:2}, leader:{sport:2,dance:1},
+                   empathy:{music:2,dance:2}, energetic:{sport:3,dance:2}, curious:{art:2,play:2} };
+  if(perMap[per]) Object.entries(perMap[per]).forEach(([k,v])=>scores[k]+=v);
+
+  // 고민 기반
+  const conMap = { peer:{culture:3,play:2}, body:{sport:3,dance:2}, focus:{art:3,music:2},
+                   self:{play:3,dance:2}, lang:{music:3,play:1}, emotion:{play:3,music:2} };
+  if(conMap[con]) Object.entries(conMap[con]).forEach(([k,v])=>scores[k]+=v);
+
+  // 예산 기반
+  if(bud==='free'||bud==='low') { scores.culture+=2; scores.play+=1; }
+  if(bud==='high'||bud==='premium') { scores.music+=1; scores.sport+=1; scores.dance+=1; }
+
+  // 연령 기반
+  if(age==='baby'||age==='infant') { scores.culture+=2; scores.play+=2; }
+  if(age==='preschool'||age==='school') { scores.sport+=1; scores.dance+=1; }
+
+  // 기관 기반
+  if(inst==='academy') { scores.play+=2; } // 학원 다니면 놀이 프로그램 추천
+  if(inst==='home') { scores.culture+=2; }
+
+  // 상위 3개
+  const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const top3 = sorted.slice(0,3).map(e=>e[0]);
+
+  // 아이 유형
+  let type='', typeColor='', typeEmoji='';
+  if(act==='run'||per==='energetic') { type='에너지 넘치는 활동가형'; typeColor='#22C55E'; typeEmoji='🏆'; }
+  else if(act==='art'||act==='music') { type='감수성 풍부한 예술가형'; typeColor='#F97316'; typeEmoji='🎨'; }
+  else if(per==='curious'||act==='puzzle') { type='집중력 강한 탐구자형'; typeColor='#A855F7'; typeEmoji='🔬'; }
+  else if(per==='empathy'||con==='emotion') { type='섬세하고 따뜻한 감성형'; typeColor='#EC4899'; typeEmoji='🌸'; }
+  else { type='균형 잡힌 사교적 리더형'; typeColor='#4ECDC4'; typeEmoji='🌟'; }
+
+  return { top3, type, typeColor, typeEmoji, scores };
+}
+
+// ── 렌더 질문 ──
+function renderQ(idx) {
+  const q = Qs[idx];
+  const total = Qs.length;
+  const pct = Math.round(((idx+1)/total)*100);
+
+  document.getElementById('pStepLabel').textContent = `STEP ${String(idx+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}`;
+  document.getElementById('pPct').textContent = pct+'%';
+  document.getElementById('pFill').style.width = pct+'%';
+
+  // dots
+  const dots = document.getElementById('pDots');
+  dots.innerHTML = Qs.map((_,i)=>
+    `<div class="p-dot ${i<idx?'done':i===idx?'active':''}"></div>`
+  ).join('');
+
+  // card
+  const card = document.getElementById('qCard');
+  card.innerHTML = `
+    <div class="q-eyebrow">
+      <span class="q-tag">${q.tag}</span>
+    </div>
+    <span class="q-emoji-big">${q.emoji}</span>
+    <div class="q-title">${q.title}</div>
+    <div class="q-sub">${q.sub}</div>
+    <div class="opts-wrap ${q.cols}" id="opts">
+      ${q.opts.map((o,i)=>`
+        <button class="opt" onclick="pick(${i},'${o.val}')">
+          <span class="opt-check">✓</span>
+          <span class="opt-icon">${o.icon}</span>
+          <span class="opt-label">${o.label}</span>
+          <span class="opt-desc">${o.desc}</span>
+          <span class="opt-tag" style="background:${o.tagColor};color:var(--text)">${o.tag}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="q-nav">
+      <button class="btn-back" onclick="goBack()" ${idx===0?'style="visibility:hidden"':''}>← 이전</button>
+      <button class="btn-next" id="btnNext" onclick="goNext()">
+        ${idx===Qs.length-1?'결과 분석하기 🎉':'다음 →'}
+      </button>
+    </div>
+  `;
+
+  // 이전 답 복원
+  if(answers[idx]!==undefined) {
+    const prevIdx = Qs[idx].opts.findIndex(o=>o.val===answers[idx]);
+    if(prevIdx>=0) {
+      document.querySelectorAll('.opt')[prevIdx].classList.add('selected');
+      document.getElementById('btnNext').classList.add('on');
+    }
+  }
+}
+
+function pick(optIdx, val) {
+  answers[curQ] = val;
+  document.querySelectorAll('.opt').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.opt')[optIdx].classList.add('selected');
+  document.getElementById('btnNext').classList.add('on');
+}
+
+function goNext() {
+  if(answers[curQ]===undefined) return;
+  if(curQ < Qs.length-1) { curQ++; renderQ(curQ); }
+  else showResult();
+}
+
+function goBack() {
+  if(curQ>0) { curQ--; renderQ(curQ); }
+}
+
+function startQuiz() {
+  document.getElementById('hero').style.display='none';
+  document.getElementById('quiz').classList.add('active');
+  renderQ(0);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── 결과 렌더 ──
+function showResult() {
+  document.getElementById('quiz').classList.remove('active');
+  document.getElementById('result').classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  const {top3, type, typeColor, typeEmoji} = calcResult();
+
+  // chip
+  const chip = document.getElementById('rChip');
+  chip.innerHTML = `${typeEmoji} ${type}`;
+  chip.style.background = typeColor+'18';
+  chip.style.color = typeColor;
+  chip.style.border = `1.5px solid ${typeColor}35`;
+
+  document.getElementById('rTitle').innerHTML = `분석 완료!<br><span>맞춤 프로그램을 찾았어요</span>`;
+  document.getElementById('rDesc').textContent =
+    `아이의 성향·발달 고민·예산을 종합 분석했어요. 아래 추천 프로그램은 실제 연구로 발달 효과가 확인된 것들만 골랐습니다.`;
+
+  // score bars
+  const recData = RECS[top3[0]];
+  const bars = document.getElementById('scoreBars');
+  const scoreLabels = {신체:'🏃 신체 발달',사회성:'👫 사회성',집중력:'🧠 집중력',정서:'💝 정서 안정',언어:'🗣️ 언어 능력'};
+  bars.innerHTML = Object.entries(recData.scores).map(([k,v])=>`
+    <div class="score-bar-item">
+      <div class="score-bar-header">
+        <span class="score-bar-label">${scoreLabels[k]||k}</span>
+        <span class="score-bar-val">${v}점</span>
+      </div>
+      <div class="score-track">
+        <div class="score-fill" id="sf_${k}" style="width:0%;background:linear-gradient(90deg,${recData.color},${typeColor})"></div>
+      </div>
+    </div>
+  `).join('');
+
+  setTimeout(()=>{
+    Object.entries(recData.scores).forEach(([k,v])=>{
+      const el=document.getElementById('sf_'+k);
+      if(el) el.style.width=v+'%';
+    });
+  }, 200);
+
+  // rec cards
+  const grid = document.getElementById('recGrid');
+  const ranks = ['01','02','03'];
+  grid.innerHTML = top3.map((key,i)=>{
+    const r = RECS[key];
+    return `
+      <div class="rec-card" style="--card-color:${r.color};animation-delay:${0.1+i*0.12}s">
+        <div class="rec-card" style="display:contents">
+        </div>
+        <style>.rec-card:nth-child(${i+1})::before{background:${r.grad}}</style>
+        <span class="rec-number" style="color:${r.color}"># ${ranks[i]}</span>
+        <span class="rec-icon">${r.icon}</span>
+        <div class="rec-name" style="color:${r.color}">${r.name}</div>
+        <div class="rec-body">${r.body}</div>
+        <div class="rec-tags">
+          ${r.tags.map(t=>`<span class="r-tag">${t}</span>`).join('')}
+        </div>
+        <div class="rec-data">${r.data}</div>
+        <div class="cost-badge">💰 ${r.cost}</div>
+      </div>
+    `;
+  }).join('');
+
+  // 개별 카드 border-top 직접 설정
+  setTimeout(()=>{
+    const cards = document.querySelectorAll('.rec-card');
+    top3.forEach((key,i)=>{
+      if(cards[i]) cards[i].style.borderTop = `4px solid ${RECS[key].color}`;
+    });
+  },100);
+
+  // warning
+  document.getElementById('warnCard').innerHTML = `
+    <div class="warn-head">
+      <div class="warn-icon">⚠️</div>
+      <div class="warn-title">연구로 확인된 주의사항 — 이것만큼은 꼭 알아두세요</div>
+    </div>
+    <div class="warn-grid">
+      <div class="warn-item"><b>학습 사교육 자존감 저하</b><br>영유아기 학습 사교육(영어·수학·한글) 경험이 많을수록 자존감이 낮은 경향 확인 (r=-0.31, p<.05)</div>
+      <div class="warn-item"><b>삶의 만족도 감소</b><br>영유아기 사교육 경험은 중장기적으로 삶의 만족도에 부정적 영향을 미치는 것으로 분석됨</div>
+      <div class="warn-item"><b>인지 발달 효과 없음</b><br>언어능력, 문제해결력, 집행기능에 사교육의 유의미한 효과가 확인되지 않음 (직접 검사 기반)</div>
+      <div class="warn-item"><b>강요 시 신체 증상 유발</b><br>원하지 않는 사교육 강요 시 배앓이, 틱 장애, 등원 거부 등 신체·심리 증상이 나타날 수 있음</div>
+    </div>
+  `;
+
+  // cost
+  const costItems = [
+    {type:'문화센터', num:'6', max:6}, {type:'방문형 학습지', num:'9.3', max:9.3},
+    {type:'방문형 교구', num:'13.1', max:13.1}, {type:'단시간 학원', num:'19.7', max:19.7},
+    {type:'개인/그룹지도', num:'20.5', max:20.5}, {type:'영어유치원', num:'145', max:145},
+  ];
+  document.getElementById('costCard').innerHTML = `
+    <div class="cost-head">
+      <div class="cost-icon">💰</div>
+      <div class="cost-title">사교육 유형별 월평균 비용 현황 (KICCE 2023 기준)</div>
+    </div>
+    <div class="cost-table">
+      ${costItems.map(c=>`
+        <div class="cost-col">
+          <div class="cost-type">${c.type}</div>
+          <div class="cost-num">${c.num}</div>
+          <div class="cost-sub">만원/월</div>
+          <div class="cost-bar-mini">
+            <div class="cost-bar-fill" style="width:${Math.min(c.max/1.5,100)}%"></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function restart() {
+  answers={}; curQ=0;
+  document.getElementById('result').classList.remove('active');
+  document.getElementById('hero').style.display='flex';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
